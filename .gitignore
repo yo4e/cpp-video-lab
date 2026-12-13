@@ -1,3 +1,9 @@
 /build/
 /output/
 .DS_Store
+
+# Local renders and compiler outputs from the cutout example.
+/examples/goldfish-bus/work/
+/examples/goldfish-bus/*.mp4
+/examples/goldfish-bus/frame_*.png
+/examples/goldfish-bus/__pycache__/

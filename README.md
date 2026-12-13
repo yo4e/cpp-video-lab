@@ -1,27 +1,32 @@
-# 理性は幽体離脱 | Codex Astra 6.3 × C++ 映像実験
+# C++ Video Lab
 
-ぐらまらすふぁん（GlamorousFan）の楽曲「理性は幽体離脱」の Hooks 用に、**Google Flow で生成した8秒の動画**を参照し、**OpenAI Codex（GPT‑6.3 Astra）**で映像を C++ から作り直す実験です。街の上を潜水士が泳ぎ、光へ近づく一続きのショットを再構成しました。
+OpenAI Codex（GPT-6.3 Astra）と、**C++で動画のフレームを作る手法**を試す実験集です。1本目は画面をコードで描き、2本目は1枚の絵をセルに分けて動かします。どちらもC++17でフレームを合成し、FFmpegで無音MP4に書き出します。
 
-[無音デモ（全8秒・MP4）](https://github.com/yo4e/risei-hooks-cpp/releases/tag/v1.0.0) · [仕組みの解説](docs/rendering.md)
+| 作例 | 手法 | デモ・仕組み |
+| --- | --- | --- |
+| 理性は幽体離脱（8秒） | Google Flowで生成した動画を構図と動きの参考にして、雲・街・潜水士・気泡をC++で描き直す。元動画のピクセルは本編の描画には使わない。 | [無音デモ](https://github.com/yo4e/cpp-video-lab/releases/tag/v1.0.0) · [作例と再現手順](docs/risei.md) · [描画の解説](docs/rendering.md) |
+| 無料送迎バスと金魚（7秒） | 元の静止画を口・まぶた・尾びれ・吊り革・遠景などに分け、セルの切り替えや視差で動かす。別途生成した動画は参照せず、元絵と動きの指示のみを使用。 | [無音デモ](https://github.com/yo4e/cpp-video-lab/releases/tag/goldfish-bus-v1.0.0) · [ソース・セル・再現手順](examples/goldfish-bus/) · [表情比較PNG](examples/goldfish-bus/docs/expression-comparison.png) |
 
-![C++再現版。雲と白い珊瑚の間で、真鍮のヘルメットを被った潜水士が光に向かう](docs/still.jpg)
+## 見比べる
 
-元の Flow 動画から参照したのは構図、姿勢、カメラの進み方、逆光のタイミングです。**本編のピクセルは、元動画・画像・外部モデルを読み込まず、すべてC++で描画**しています。公開デモは比較素材や楽曲音源を含まない無音版です。
+「理性は幽体離脱」は色や形をコードで組み立てるので、カメラや逆光を描画の段階で調整できます。「無料送迎バスと金魚」は元絵を残すことを優先しています。金魚が二度口を開け、一拍おいて女の子がまねし、最後に笑う。そのタイミングを、元絵に合わせて作った差分セルで指定します。
 
-## 手元で再現する
+[![金魚の口の開閉、女の子のまばたき・口まね・笑顔を並べた比較](examples/goldfish-bus/docs/expression-comparison.png)](examples/goldfish-bus/docs/expression-comparison.png)
 
-C++17 対応のコンパイラ、Bash、FFmpeg（libx264 対応）が必要です。公開版のスクリプトは Apple Silicon Mac で動作確認しました。
+## 手元で試す
+
+macOSで動作確認。C++17のコンパイラとFFmpegが必要です。
 
 ```sh
-./render.sh --smoke    # 先頭3フレーム。ビルドと書き出しの確認
-./render.sh --preview  # 中盤1秒。光と動きの確認
-./render.sh            # 1280×720、24fps、192フレーム（8秒）
+# 理性は幽体離脱：先頭3フレームで動作確認（リポジトリ直下）
+./render.sh --smoke
+
+# 無料送迎バスと金魚：1フレームだけ描画（FFmpeg不要）
+cd examples/goldfish-bus
+zsh render.command --frame 123 /tmp/goldfish-smile.png
+
+# 全7秒を書き出す
+zsh render.command
 ```
 
-出力は `output/` に入ります。既存動画は上書きしません。別名で出力するには `OUTPUT=output/my-render.mp4 ./render.sh`。必要に応じて `CXX` と `FFMPEG` で実行ファイルを指定できます。レンダラーが出す RGB フレームを FFmpeg に直接渡すので、中間フレームはディスクに保存しません。
-
-## コードの入口
-
-`src/render.cpp` が1フレームずつ雲 → 遠景 → 潜水士 → 気泡の順に合成し、最後に逆光やレンズの見え方を調整します。雲や服にはCGらしさも残っており、どこからでも見られる完全な3Dワールドではなく、このカメラで成立するショットを目指したものです。
-
-楽曲・映像企画：ぐらまらすふぁん（カゼックスレコード）
+音源と元のFlow動画は収録していません。金魚の作例には、再描画に必要な元の静止画と切り出し済みのセルが含まれます。
